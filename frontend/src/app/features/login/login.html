@@ -1,0 +1,47 @@
+<div class="entrada">
+  <h1>Entrar no Chamados</h1>
+  <p class="sub">Suporte interno de TI</p>
+
+  @if (expirou()) {
+    <p class="aviso">Sua sessão expirou. Entre de novo para continuar.</p>
+  }
+  @if (erroGeral(); as mensagem) {
+    <p class="erro-geral" role="alert">{{ mensagem }}</p>
+  }
+
+  <form class="painel formulario" (submit)="entrar($event)" novalidate>
+    @if (formulario().submitting()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <mat-form-field class="campo-inteiro">
+      <mat-label>E-mail</mat-label>
+      <input matInput type="email" autocomplete="username" [formField]="formulario.email"
+             [errorStateMatcher]="erroDoCampo(formulario.email)" />
+      @if (mostrarErro(formulario.email)) {
+        <mat-error>{{ primeiraMensagem(formulario.email) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Senha</mat-label>
+      <input matInput type="password" autocomplete="current-password" [formField]="formulario.senha"
+             [errorStateMatcher]="erroDoCampo(formulario.senha)" />
+      @if (mostrarErro(formulario.senha)) {
+        <mat-error>{{ primeiraMensagem(formulario.senha) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button class="campo-inteiro" type="submit" [disabled]="formulario().submitting()">
+      Entrar
+    </button>
+  </form>
+
+  <p class="rodape">Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a></p>
+
+  <div class="demo">
+    <p>Só quer conhecer o sistema? Entre com a conta de uma atendente de demonstração.</p>
+    <button mat-stroked-button type="button" [disabled]="formulario().submitting()" (click)="entrarComoDemo()">
+      Entrar como atendente
+    </button>
+  </div>
+</div>

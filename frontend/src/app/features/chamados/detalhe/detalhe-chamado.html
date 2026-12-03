@@ -1,0 +1,123 @@
+<a mat-button routerLink="/chamados" class="voltar">
+  <mat-icon svgIcon="voltar" />
+  Voltar para a fila
+</a>
+
+@if (chamado.isLoading() && !chamado.hasValue()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Carregando chamado" />
+}
+
+@if (chamado.error()) {
+  <div class="painel">
+    @if (naoEncontrado()) {
+      <app-estado-erro mensagem="Este chamado não existe ou você não tem acesso a ele." (tentarDeNovo)="chamado.reload()" />
+    } @else {
+      <app-estado-erro [mensagem]="mensagemErro()" (tentarDeNovo)="recarregarTudo()" />
+    }
+  </div>
+} @else if (chamado.hasValue()) {
+  @let c = chamado.value();
+  <div class="detalhe">
+    <header class="cabecalho">
+      <p class="numero grande">#{{ c.id }}</p>
+      <h1>{{ c.titulo }}</h1>
+      <p class="aberto-por">
+        Aberto por {{ c.solicitante.nome }} em {{ c.criadoEm | date: "d 'de' MMMM 'às' HH:mm" }}
+      </p>
+    </header>
+
+    <aside class="ficha painel" aria-label="Situação do chamado">
+      @if (executando()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <ol class="trilha" [class.resolvido]="c.status === 'RESOLVIDO'">
+        @for (etapa of etapas(); track etapa.status) {
+          <li [class]="etapa.situacao" [attr.aria-current]="etapa.situacao === 'atual' ? 'step' : null">
+            <span class="ponto" aria-hidden="true"></span>
+            <span class="rotulo">{{ etapa.rotulo }}</span>
+            @if (etapa.situacao === 'atual' && etapa.status === 'EM_ATENDIMENTO' && c.responsavel) {
+              <span class="detalhe-etapa">com {{ c.responsavel.nome }}</span>
+            }
+            @if (etapa.status === 'RESOLVIDO' && c.resolvidoEm) {
+              <span class="detalhe-etapa">{{ c.resolvidoEm | date: "d/MM 'às' HH:mm" }}</span>
+            }
+          </li>
+        }
+      </ol>
+
+      <dl class="dados">
+        <div>
+          <dt>Responsável</dt>
+          <dd [class.vazio]="!c.responsavel">{{ c.responsavel?.nome ?? 'Ninguém ainda' }}</dd>
+        </div>
+        <div>
+          <dt>Prioridade</dt>
+          <dd>
+            @if (pode('MUDAR_PRIORIDADE')) {
+              <mat-form-field class="campo-prioridade">
+                <mat-select [value]="c.prioridade" [disabled]="executando()" aria-label="Prioridade"
+                            (selectionChange)="mudarPrioridade($event.value)">
+                  @for (p of prioridades; track p) {
+                    <mat-option [value]="p">{{ rotuloPrioridade[p] }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            } @else {
+              <app-prioridade-chip [prioridade]="c.prioridade" />
+            }
+          </dd>
+        </div>
+      </dl>
+
+      @if (pode('ASSUMIR') || pode('RESOLVER') || pode('DEVOLVER') || pode('REABRIR')) {
+        <div class="botoes">
+          @if (pode('ASSUMIR')) {
+            <button mat-flat-button type="button" [disabled]="executando()" (click)="assumir()">Assumir chamado</button>
+          }
+          @if (pode('RESOLVER')) {
+            <button mat-flat-button type="button" [disabled]="executando()" (click)="resolver()">Resolver chamado</button>
+          }
+          @if (pode('DEVOLVER')) {
+            <button mat-stroked-button type="button" [disabled]="executando()" (click)="devolver()">Devolver para a fila</button>
+          }
+          @if (pode('REABRIR')) {
+            <button mat-stroked-button type="button" [disabled]="executando()" (click)="reabrir()">Reabrir chamado</button>
+          }
+        </div>
+      }
+    </aside>
+
+    <section class="principal">
+      <div class="descricao painel">{{ c.descricao }}</div>
+
+      <h2>Conversa</h2>
+      @if (comentarios.error()) {
+        <div class="painel">
+          <app-estado-erro mensagem="Não foi possível carregar a conversa." (tentarDeNovo)="comentarios.reload()" />
+        </div>
+      } @else {
+        <app-comentarios
+          [comentarios]="comentarios.value()"
+          [podeComentar]="pode('COMENTAR')"
+          [enviando]="executando()"
+          (comentar)="comentar($event)" />
+        @if (c.status === 'RESOLVIDO') {
+          <p class="dica">
+            Chamado resolvido, conversa encerrada.
+            {{ pode('REABRIR') ? 'Se o problema voltou, reabra o chamado.' : '' }}
+          </p>
+        }
+      }
+    </section>
+
+    <section class="historico">
+      <h2>Histórico</h2>
+      @if (historico.error()) {
+        <app-estado-erro mensagem="Não foi possível carregar o histórico." (tentarDeNovo)="historico.reload()" />
+      } @else {
+        <app-historico [itens]="historico.value()" />
+      }
+    </section>
+  </div>
+}

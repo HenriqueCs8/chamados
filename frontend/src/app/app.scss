@@ -1,0 +1,66 @@
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 60px;
+  padding: 0 max(16px, calc((100% - 1120px) / 2));
+  background: var(--papel);
+  border-bottom: 1px solid var(--linha);
+}
+
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--tinta);
+  font-family: var(--fonte-condensada);
+  font-size: 20px;
+  font-weight: 600;
+  text-decoration: none;
+
+  mat-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--petroleo);
+  }
+}
+
+.quem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.25;
+
+  .nome {
+    font-weight: 500;
+  }
+
+  .perfil {
+    font-size: 13px;
+    color: var(--tinta-suave);
+  }
+}
+
+.sair {
+  color: var(--tinta-suave);
+}
+
+.conteudo {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 32px 16px 64px;
+}
+
+@media (max-width: 599px) {
+  .quem {
+    display: none;
+  }
+
+  .conteudo {
+    padding: 20px 12px 48px;
+  }
+}

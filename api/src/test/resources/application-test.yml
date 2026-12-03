@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:tc:postgresql:17-alpine:///chamados?TC_DAEMON=true
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    username: test
+    password: test
+
+chamados:
+  jwt:
+    secret: segredo-somente-para-testes-automatizados-0123456789
+    expiracao: 1h

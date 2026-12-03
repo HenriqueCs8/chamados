@@ -1,0 +1,59 @@
+<a mat-button routerLink="/chamados" class="voltar">
+  <mat-icon svgIcon="voltar" />
+  Voltar para a fila
+</a>
+
+<div class="pagina">
+  <h1>Novo chamado</h1>
+  <p class="sub">Conte o que está acontecendo. O time de TI pega os chamados pela fila, os de prioridade alta primeiro.</p>
+
+  @if (erroGeral(); as mensagem) {
+    <p class="erro-geral" role="alert">{{ mensagem }}</p>
+  }
+
+  <form class="painel formulario" (submit)="enviar($event)" novalidate>
+    @if (formulario().submitting()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Título</mat-label>
+      <input matInput [formField]="formulario.titulo" [errorStateMatcher]="erroDoCampo(formulario.titulo)"
+             placeholder="Ex.: Impressora do 3º andar não imprime" />
+      @if (mostrarErro(formulario.titulo)) {
+        <mat-error data-testid="erro-titulo">{{ primeiraMensagem(formulario.titulo) }}</mat-error>
+      } @else {
+        <mat-hint align="end">{{ modelo().titulo.length }} / {{ limites.tituloMax }}</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Descrição</mat-label>
+      <textarea matInput rows="6" [formField]="formulario.descricao"
+                [errorStateMatcher]="erroDoCampo(formulario.descricao)"
+                placeholder="O que acontece, desde quando e o que você já tentou"></textarea>
+      @if (mostrarErro(formulario.descricao)) {
+        <mat-error data-testid="erro-descricao">{{ primeiraMensagem(formulario.descricao) }}</mat-error>
+      } @else {
+        <mat-hint align="end">{{ modelo().descricao.length }} / {{ limites.descricaoMax }}</mat-hint>
+      }
+    </mat-form-field>
+
+    <fieldset class="prioridades">
+      <legend>Prioridade</legend>
+      <mat-radio-group [formField]="formulario.prioridade" aria-label="Prioridade">
+        @for (opcao of opcoesPrioridade; track opcao.valor) {
+          <mat-radio-button [value]="opcao.valor" [class]="'opcao prioridade-' + opcao.valor.toLowerCase()">
+            <span class="nome">{{ opcao.nome }}</span>
+            <span class="explicacao">{{ opcao.explicacao }}</span>
+          </mat-radio-button>
+        }
+      </mat-radio-group>
+    </fieldset>
+
+    <div class="acoes">
+      <a mat-button routerLink="/chamados">Cancelar</a>
+      <button mat-flat-button type="submit" [disabled]="formulario().submitting()">Abrir chamado</button>
+    </div>
+  </form>
+</div>

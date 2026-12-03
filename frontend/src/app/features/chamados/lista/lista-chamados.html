@@ -1,0 +1,125 @@
+<div class="topo">
+  <div>
+    <h1>{{ auth.ehAtendente() ? 'Fila de chamados' : 'Meus chamados' }}</h1>
+    @if (resultado.hasValue() && resultado.value().totalElementos > 0) {
+      <p class="contagem">{{ contagem(resultado.value().totalElementos) }}{{ temFiltro() ? ' com esses filtros' : '' }}</p>
+    }
+  </div>
+  <a mat-flat-button routerLink="/chamados/novo">
+    <mat-icon svgIcon="mais" />
+    Novo chamado
+  </a>
+</div>
+
+<section class="filtros" aria-label="Filtros">
+  <mat-form-field class="busca">
+    <mat-icon matPrefix svgIcon="busca" />
+    <input matInput type="search" placeholder="Buscar chamados" aria-label="Buscar no título ou na descrição"
+           [value]="textoBusca()" (input)="digitouBusca($any($event.target).value)" />
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Status</mat-label>
+    <mat-select [value]="filtro().status" (selectionChange)="aplicar({ status: $event.value })">
+      <mat-option [value]="null">Todos</mat-option>
+      @for (s of statusDisponiveis; track s) {
+        <mat-option [value]="s">{{ rotuloStatus[s] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field>
+    <mat-label>Prioridade</mat-label>
+    <mat-select [value]="filtro().prioridade" (selectionChange)="aplicar({ prioridade: $event.value })">
+      <mat-option [value]="null">Todas</mat-option>
+      @for (p of prioridadesDisponiveis; track p) {
+        <mat-option [value]="p">{{ rotuloPrioridade[p] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (auth.ehAtendente()) {
+    <mat-form-field class="responsavel">
+      <mat-label>Responsável</mat-label>
+      <mat-select [value]="filtro().responsavelId" [disabled]="filtro().meus"
+                  (selectionChange)="aplicar({ responsavelId: $event.value })">
+        <mat-option [value]="null">Qualquer um</mat-option>
+        @for (a of atendentes.value() ?? []; track a.id) {
+          <mat-option [value]="a.id">{{ a.nome }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  }
+
+  <mat-form-field>
+    <mat-label>Ordem</mat-label>
+    <mat-select [value]="filtro().ordenacao"
+                (selectionChange)="aplicar({ ordenacao: $event.value === 'PRIORIDADE' ? null : $event.value })">
+      @for (o of ordenacoesDisponiveis; track o) {
+        <mat-option [value]="o">{{ rotuloOrdenacao[o] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  @if (auth.ehAtendente()) {
+    <mat-slide-toggle hideIcon [checked]="filtro().meus" (change)="aplicar({ meus: $event.checked || null, responsavelId: null })">
+      Só os meus
+    </mat-slide-toggle>
+  }
+</section>
+
+<div class="painel quadro">
+  @if (resultado.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Carregando chamados" />
+  }
+
+  @if (resultado.error()) {
+    <app-estado-erro [mensagem]="mensagemErro()" (tentarDeNovo)="resultado.reload()" />
+  } @else if (resultado.hasValue()) {
+    @let pagina = resultado.value();
+    @if (pagina.conteudo.length === 0) {
+      @if (temFiltro()) {
+        <app-estado-vazio mensagem="Nenhum chamado bate com esses filtros.">
+          <button mat-stroked-button type="button" (click)="limparFiltros()">Limpar filtros</button>
+        </app-estado-vazio>
+      } @else if (auth.ehAtendente()) {
+        <app-estado-vazio mensagem="A fila está vazia. Quando alguém abrir um chamado, ele aparece aqui." />
+      } @else {
+        <app-estado-vazio mensagem="Você ainda não abriu nenhum chamado.">
+          <a mat-stroked-button routerLink="/chamados/novo">Abrir chamado</a>
+        </app-estado-vazio>
+      }
+    } @else {
+      <ul class="fila">
+        @for (c of pagina.conteudo; track c.id) {
+          <li>
+            <a [routerLink]="['/chamados', c.id]" [class]="'item prioridade-' + c.prioridade.toLowerCase()">
+              <span class="numero">#{{ c.id }}</span>
+              <span class="principal">
+                <span class="titulo">{{ c.titulo }}</span>
+                <span class="meta">
+                  {{ c.solicitante.nome }}, {{ c.criadoEm | tempoRelativo }}
+                </span>
+              </span>
+              <app-prioridade-chip class="col-prioridade" [prioridade]="c.prioridade" />
+              <span class="col-responsavel" [class.ninguem]="!c.responsavel">
+                {{ c.responsavel?.nome ?? 'Sem responsável' }}
+              </span>
+              <app-status-chip class="col-status" [status]="c.status" />
+            </a>
+          </li>
+        }
+      </ul>
+
+      @if (pagina.totalPaginas > 1) {
+        <mat-paginator
+          [length]="pagina.totalElementos"
+          [pageIndex]="pagina.pagina"
+          [pageSize]="tamanhoPagina"
+          [hidePageSize]="true"
+          (page)="mudarPagina($event)"
+          aria-label="Páginas de chamados" />
+      }
+    }
+  }
+</div>

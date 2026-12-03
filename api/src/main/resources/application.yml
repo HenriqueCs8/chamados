@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: chamados
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/chamados}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+chamados:
+  jwt:
+    secret: ${JWT_SECRET}
+    expiracao: 8h
+  cors:
+    origens: ${CORS_ORIGENS:}

@@ -1,0 +1,78 @@
+.voltar {
+  margin: -8px 0 16px -12px;
+  color: var(--tinta-suave);
+}
+
+.pagina {
+  max-width: 680px;
+}
+
+h1 {
+  font-size: 30px;
+}
+
+.sub {
+  margin: 6px 0 24px;
+  max-width: 60ch;
+  color: var(--tinta-suave);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow: hidden;
+  padding: 24px;
+
+  mat-progress-bar {
+    margin: -24px -24px 0;
+    width: auto;
+  }
+}
+
+.prioridades {
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  mat-radio-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+}
+
+.opcao {
+  border: 1px solid var(--linha);
+  border-top: 3px solid var(--cor-prioridade);
+  border-radius: var(--raio-controle);
+  padding: 6px 8px 10px 0;
+
+  .nome {
+    display: block;
+    font-weight: 500;
+  }
+
+  .explicacao {
+    display: block;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--tinta-suave);
+  }
+
+  &.mat-mdc-radio-checked {
+    border-color: var(--cor-prioridade);
+    background: #f8fafb;
+  }
+}
+
+@media (max-width: 599px) {
+  .prioridades mat-radio-group {
+    grid-template-columns: 1fr;
+  }
+}

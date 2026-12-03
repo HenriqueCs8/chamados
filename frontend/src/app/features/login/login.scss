@@ -1,0 +1,49 @@
+:host {
+  display: block;
+  padding-top: 24px;
+}
+
+.entrada {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+h1 {
+  font-size: 32px;
+}
+
+.sub {
+  margin: 4px 0 24px;
+  color: var(--tinta-suave);
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: hidden;
+  padding: 24px;
+
+  mat-progress-bar {
+    margin: -24px -24px 0;
+    width: auto;
+  }
+}
+
+.rodape {
+  margin: 20px 0 0;
+  text-align: center;
+}
+
+.demo {
+  margin-top: 32px;
+  padding: 16px 18px;
+  border: 1px dashed var(--baixa);
+  border-radius: var(--raio-painel);
+  color: var(--tinta-suave);
+  font-size: 14px;
+
+  p {
+    margin: 0 0 10px;
+  }
+}

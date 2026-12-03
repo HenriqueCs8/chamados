@@ -1,0 +1,23 @@
+# Build
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Segredos
+.env
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+
+# Front-end
+node_modules/
+dist/
+.angular/

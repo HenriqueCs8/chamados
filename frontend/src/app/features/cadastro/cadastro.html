@@ -1,0 +1,57 @@
+<div class="entrada">
+  <h1>Criar conta</h1>
+  <p class="sub">Para abrir chamados e acompanhar o atendimento.</p>
+
+  @if (erroGeral(); as mensagem) {
+    <p class="erro-geral" role="alert">{{ mensagem }}</p>
+  }
+
+  <form class="painel formulario" (submit)="criarConta($event)" novalidate>
+    @if (formulario().submitting()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Nome</mat-label>
+      <input matInput autocomplete="name" [formField]="formulario.nome"
+             [errorStateMatcher]="erroDoCampo(formulario.nome)" />
+      @if (mostrarErro(formulario.nome)) {
+        <mat-error>{{ primeiraMensagem(formulario.nome) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>E-mail de trabalho</mat-label>
+      <input matInput type="email" autocomplete="email" [formField]="formulario.email"
+             [errorStateMatcher]="erroDoCampo(formulario.email)" />
+      @if (mostrarErro(formulario.email)) {
+        <mat-error>{{ primeiraMensagem(formulario.email) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Senha</mat-label>
+      <input matInput type="password" autocomplete="new-password" [formField]="formulario.senha"
+             [errorStateMatcher]="erroDoCampo(formulario.senha)" />
+      @if (mostrarErro(formulario.senha)) {
+        <mat-error>{{ primeiraMensagem(formulario.senha) }}</mat-error>
+      } @else {
+        <mat-hint>Pelo menos 8 caracteres</mat-hint>
+      }
+    </mat-form-field>
+
+    <mat-form-field class="campo-inteiro">
+      <mat-label>Repita a senha</mat-label>
+      <input matInput type="password" autocomplete="new-password" [formField]="formulario.confirmacao"
+             [errorStateMatcher]="erroDoCampo(formulario.confirmacao)" />
+      @if (mostrarErro(formulario.confirmacao)) {
+        <mat-error>{{ primeiraMensagem(formulario.confirmacao) }}</mat-error>
+      }
+    </mat-form-field>
+
+    <button mat-flat-button class="campo-inteiro" type="submit" [disabled]="formulario().submitting()">
+      Criar conta
+    </button>
+  </form>
+
+  <p class="rodape">Já tem conta? <a routerLink="/login">Entrar</a></p>
+</div>

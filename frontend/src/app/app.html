@@ -1,0 +1,20 @@
+<header class="barra">
+  <a routerLink="/chamados" class="marca">
+    <mat-icon svgIcon="marca" aria-hidden="true" />
+    Chamados
+  </a>
+  @if (auth.usuario(); as usuario) {
+    <div class="quem">
+      <span class="nome">{{ usuario.nome }}</span>
+      <span class="perfil">{{ usuario.perfil === 'ATENDENTE' ? 'Atendente de TI' : 'Solicitante' }}</span>
+    </div>
+    <button mat-button type="button" class="sair" (click)="sair()">
+      <mat-icon svgIcon="sair" />
+      Sair
+    </button>
+  }
+</header>
+
+<main class="conteudo">
+  <router-outlet />
+</main>
